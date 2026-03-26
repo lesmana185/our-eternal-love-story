@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ariel & [Nama Pasangan] ❤️ Love Story</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Dancing+Script:wght@400;700&display=swap');
+        :root { --primary: #e11d48; }
+        body { font-family: 'Playfair Display', serif; }
+        .title-font { font-family: 'Dancing Script', cursive; }
+        .hero-bg { background: linear-gradient(135deg, #fce7f3 0%, #f3e8ff 100%); }
+        .swiper-slide img { filter: brightness(0.85); }
+        .heart-float { animation: floatHeart 3s ease-in-out infinite; }
+        @keyframes floatHeart { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .note-card, .photo-card { transition: all 0.3s ease; }
+        .note-card:hover, .photo-card:hover { transform: scale(1.03) rotate(1deg); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-100 via-purple-100 to-rose-100 text-rose-950">
+
+<!-- NAVBAR -->
+<nav class="bg-white/90 backdrop-blur-md shadow-lg fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-heart text-3xl text-rose-500"></i>
+            <h1 class="title-font text-3xl font-bold text-rose-600">Ariel &amp; Livia</h1>
+        </div>
+        <div class="hidden md:flex gap-8 text-lg">
+            <a href="#home" class="hover:text-rose-500 transition">Beranda</a>
+            <a href="#gallery" class="hover:text-rose-500 transition">Galeri Kenangan</a>
+            <a href="#notes" class="hover:text-rose-500 transition">Catatan Cinta</a>
+            <a href="#music" class="hover:text-rose-500 transition">Musik Kami</a>
+            <a href="#story" class="hover:text-rose-500 transition">Cerita Kami</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="toggleMusic()" id="musicBtn" class="flex items-center gap-2 bg-rose-500 hover:bg-rose-600 text-white px-6 py-2 rounded-full shadow-md transition">
+                <i class="fa-solid fa-music"></i>
+                <span id="musicStatus">Putar Musik</span>
+            </button>
+            <button onclick="showMusicModal()" class="text-rose-600 hover:text-rose-700 text-xl transition">
+                <i class="fa-solid fa-list-music"></i>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO / SLIDESHOW -->
+<section id="home" class="hero-bg min-h-screen pt-20 flex items-center relative overflow-hidden">
+    <div class="swiper heroSwiper w-full h-screen">
+        <div class="swiper-wrapper" id="slideshowWrapper"></div>
+        <div class="swiper-button-prev text-white"></div>
+        <div class="swiper-button-next text-white"></div>
+        <div class="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+            <div class="text-center px-6">
+                <div class="flex justify-center gap-4 mb-6">
+                    <i class="fa-solid fa-heart heart-float text-6xl text-rose-400"></i>
+                    <i class="fa-solid fa-heart heart-float text-6xl text-pink-400"></i>
+                    <i class="fa-solid fa-heart heart-float text-6xl text-rose-400"></i>
+                </div>
+                <h1 class="title-font text-7xl md:text-8xl font-bold text-white drop-shadow-2xl tracking-widest">Our Eternal Love Story</h1>
+                <p class="text-3xl text-white mt-4 drop-shadow-xl">Selamanya dalam cerita cinta kita ❤️</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- GALERI -->
+<section id="gallery" class="max-w-7xl mx-auto px-6 py-20">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8">
+        <div>
+            <h2 class="text-5xl title-font text-rose-600">Galeri Kenangan Kita</h2>
+            <p class="text-rose-500">Upload langsung dari HP/PC • Disimpan di Supabase</p>
+        </div>
+        <button onclick="showGalleryModal()" class="mt-6 md:mt-0 bg-rose-500 hover:bg-rose-600 text-white px-8 py-4 rounded-3xl flex items-center gap-3 shadow-lg transition">
+            <i class="fa-solid fa-upload"></i>
+            <span class="font-medium">Kelola Galeri</span>
+        </button>
+    </div>
+    <div id="galleryGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+</section>
+
+<!-- CATATAN CINTA -->
+<section id="notes" class="bg-white/70 py-20">
+    <div class="max-w-7xl mx-auto px-6">
+        <h2 class="text-5xl title-font text-center mb-4 text-rose-600">Catatan Cinta</h2>
+        <p class="text-center text-rose-500 mb-12">Tulis pesan manis untuk pasanganmu kapan saja</p>
+        <div class="max-w-2xl mx-auto bg-white rounded-3xl shadow-xl p-8 mb-12">
+            <div class="grid grid-cols-2 gap-4">
+                <input id="noteAuthor" type="text" placeholder="Nama kamu" class="border border-rose-200 rounded-2xl px-6 py-4 focus:outline-none focus:border-rose-400">
+                <input id="noteDate" type="date" class="border border-rose-200 rounded-2xl px-6 py-4 focus:outline-none focus:border-rose-400">
+            </div>
+            <textarea id="noteMessage" rows="3" placeholder="Tulis pesan cintamu di sini..." class="w-full mt-4 border border-rose-200 rounded-3xl px-6 py-4 focus:outline-none focus:border-rose-400"></textarea>
+            <button onclick="addNote()" class="mt-6 w-full bg-rose-500 hover:bg-rose-600 text-white py-4 rounded-3xl text-lg font-medium transition flex items-center justify-center gap-3">
+                <i class="fa-solid fa-paper-plane"></i> Kirim Catatan Cinta
+            </button>
+        </div>
+        <div id="notesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+</section>
+
+<!-- MUSIK -->
+<section id="music" class="max-w-7xl mx-auto px-6 py-20 bg-gradient-to-r from-rose-100 to-purple-100 rounded-3xl mx-4">
+    <h2 class="text-5xl title-font text-center mb-4 text-rose-600">Musik Latar Cinta Kita</h2>
+    <p class="text-center text-rose-500 mb-12">Putar lagu favorit kita sambil menikmati website ini</p>
+    <div class="text-center">
+        <button onclick="toggleMusic()" class="inline-flex items-center gap-4 bg-white text-rose-600 hover:text-rose-700 px-12 py-6 rounded-3xl shadow-2xl text-2xl font-medium">
+            <i class="fa-solid fa-play-circle text-5xl" id="bigPlayIcon"></i>
+            <span id="currentSongTitle" class="text-xl">Pilih lagu dari playlist</span>
+        </button>
+    </div>
+</section>
+
+<!-- CERITA KAMI -->
+<section id="story" class="max-w-7xl mx-auto px-6 py-20">
+    <h2 class="text-5xl title-font text-center mb-12 text-rose-600">Perjalanan Cinta Kita</h2>
+    <div class="max-w-2xl mx-auto relative border-l-4 border-rose-300 pl-8 space-y-16">
+        <div class="relative">
+            <div class="absolute -left-10 w-8 h-8 bg-rose-500 rounded-full flex items-center justify-center text-white">1</div>
+            <div class="bg-white p-6 rounded-3xl shadow">
+                <span class="text-sm text-rose-400">Pertama Bertemu • [Tanggal]</span>
+                <h3 class="text-2xl font-semibold mt-1">Awal semuanya dimulai...</h3>
+                <p class="mt-3 text-rose-600">Kamu tersenyum, dan dunia berhenti sejenak. Itu hari terbaik dalam hidupku.</p>
+            </div>
+        </div>
+        <div class="relative">
+            <div class="absolute -left-10 w-8 h-8 bg-rose-500 rounded-full flex items-center justify-center text-white">2</div>
+            <div class="bg-white p-6 rounded-3xl shadow">
+                <span class="text-sm text-rose-400">[Tanggal] • Pengakuan Cinta</span>
+                <h3 class="text-2xl font-semibold mt-1">Aku jatuh cinta padamu</h3>
+                <p class="mt-3 text-rose-600">Di bawah bintang-bintang, kamu bilang “aku juga”. Hati ini meledak bahagia.</p>
+            </div>
+        </div>
+        <div class="relative">
+            <div class="absolute -left-10 w-8 h-8 bg-rose-500 rounded-full flex items-center justify-center text-white">3</div>
+            <div class="bg-white p-6 rounded-3xl shadow">
+                <span class="text-sm text-rose-400">[Tanggal Anniversary] • Selamanya</span>
+                <h3 class="text-2xl font-semibold mt-1">Kita resmi bersama</h3>
+                <p class="mt-3 text-rose-600">Dan sejak itu, setiap hari terasa seperti mimpi indah yang tak pernah berakhir.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-rose-950 text-white py-12 text-center">
+    <p class="text-xl title-font">Dibuat dengan penuh cinta untuk Ariel &amp; [Nama Pasangan] ❤️</p>
+    <p class="mt-3 text-rose-400">Foto disimpan di Supabase • Catatan & musik di browser</p>
+</footer>
+
+<!-- LIGHTBOX -->
+<div onclick="if(event.target.id === 'lightbox') hideLightbox()" id="lightbox" class="hidden fixed inset-0 bg-black/90 z-[9999] flex items-center justify-center">
+    <div class="max-w-4xl w-full mx-4 relative">
+        <button onclick="hideLightbox()" class="absolute -top-12 right-0 text-white text-4xl"><i class="fa-solid fa-xmark"></i></button>
+        <img id="lightboxImg" src="" class="w-full rounded-3xl shadow-2xl" alt="">
+        <p id="lightboxCaption" class="text-center text-white mt-6 text-xl"></p>
+    </div>
+</div>
+
+<!-- MODAL MUSIK -->
+<div onclick="if(event.target.id === 'musicModal') hideMusicModal()" id="musicModal" class="hidden fixed inset-0 bg-black/70 z-[10000] flex items-center justify-center">
+    <div class="modal bg-white rounded-3xl max-w-2xl w-full mx-4 p-8 max-h-[90vh] overflow-auto">
+        <h3 class="text-3xl title-font text-rose-600 mb-6 flex items-center gap-3"><i class="fa-solid fa-list-music"></i> Kelola Playlist Lagu Latar</h3>
+        <div class="flex gap-3 mb-8">
+            <input id="songTitleInput" type="text" placeholder="Judul lagu" class="flex-1 border border-rose-200 rounded-2xl px-5 py-4 focus:border-rose-400">
+            <input id="songUrlInput" type="text" placeholder="Link MP3[](https://...)" class="flex-1 border border-rose-200 rounded-2xl px-5 py-4 focus:border-rose-400">
+            <button onclick="addSong()" class="bg-rose-500 hover:bg-rose-600 text-white px-8 rounded-2xl text-xl"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        <div id="playlistList" class="space-y-4 max-h-96 overflow-auto pr-2"></div>
+        <button onclick="hideMusicModal()" class="mt-8 w-full py-4 bg-gray-100 hover:bg-gray-200 rounded-3xl text-rose-600 font-medium">Tutup</button>
+    </div>
+</div>
+
+<!-- MODAL GALERI SUPABASE -->
+<div onclick="if(event.target.id === 'galleryModal') hideGalleryModal()" id="galleryModal" class="hidden fixed inset-0 bg-black/70 z-[10000] flex items-center justify-center">
+    <div class="modal bg-white rounded-3xl max-w-3xl w-full mx-4 p-8 max-h-[90vh] overflow-auto">
+        <h3 class="text-3xl title-font text-rose-600 mb-6">📸 Upload Foto ke Supabase</h3>
+        
+        <div class="border-2 border-dashed border-rose-300 rounded-3xl p-8 text-center mb-8">
+            <input type="file" id="photoFileInput" accept="image/*" class="hidden" onchange="previewImage(event)">
+            <div onclick="document.getElementById('photoFileInput').click()" class="cursor-pointer">
+                <i class="fa-solid fa-cloud-upload text-6xl text-rose-400 mb-4"></i>
+                <p class="text-rose-500">Klik atau tarik foto ke sini</p>
+                <p id="fileName" class="text-sm text-rose-400 mt-2"></p>
+            </div>
+            <img id="imagePreview" class="hidden mx-auto mt-4 max-h-64 rounded-2xl shadow">
+        </div>
+
+        <input id="photoCaptionInput" type="text" placeholder="Caption / cerita foto ini..." class="w-full border border-rose-200 rounded-2xl px-6 py-4 mb-4">
+
+        <label class="flex items-center gap-2 mb-6 cursor-pointer">
+            <input type="checkbox" id="addToSlideshow" class="w-5 h-5 accent-rose-500">
+            <span class="text-rose-600">Tambahkan juga ke Slideshow (halaman awal)</span>
+        </label>
+
+        <button onclick="uploadToSupabase()" class="w-full bg-rose-500 hover:bg-rose-600 text-white py-5 rounded-3xl text-xl font-medium flex items-center justify-center gap-3">
+            <i class="fa-solid fa-upload"></i> Upload ke Supabase
+        </button>
+
+        <p class="mt-10 text-rose-400 mb-4">Foto yang sudah tersimpan di Supabase</p>
+        <div id="galleryListModal" class="grid grid-cols-3 gap-4"></div>
+
+        <button onclick="hideGalleryModal()" class="mt-8 w-full py-4 bg-gray-100 hover:bg-gray-200 rounded-3xl text-rose-600">Tutup</button>
+    </div>
+</div>
+
+<audio id="bgAudio" loop class="hidden"></audio>
+
+<script>
+// ================== SUPABASE CONFIG (GANTI INI) ==================
+const SUPABASE_URL = 'https://uirtespdimfgknwyrxrg.supabase.co';     // ← GANTI
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpcnRlc3BkaW1mZ2tud3lyeHJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ0NzI4MjAsImV4cCI6MjA5MDA0ODgyMH0.CpbbXdbjoTnceF96pYMq7CR-FyJBVov_lB7NjDIMNnc';                 // ← GANTI
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const BUCKET_NAME = 'couple-photos';
+
+// ================== VARIABEL GLOBAL ==================
+let galleryPhotos = [];
+let slideshowPhotos = [];
+let notes = [];
+let playlist = [
+    { id: 1, title: "Love Spell", url: "https://www.fesliyanstudios.com/musicfiles/364/Love-Spell.mp3" },
+    { id: 2, title: "Romantic Piano", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3" },
+    { id: 3, title: "Gentle Love Story", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-18.mp3" }
+];
+let currentAudio = document.getElementById('bgAudio');
+let isPlaying = false;
+let currentSongIndex = 0;
+
+// ================== SUPABASE UPLOAD ==================
+async function uploadToSupabase() {
+    const fileInput = document.getElementById('photoFileInput');
+    const caption = document.getElementById('photoCaptionInput').value.trim() || "Kenangan indah";
+    const addToSlide = document.getElementById('addToSlideshow').checked;
+
+    if (!fileInput.files.length) return alert('Pilih foto dulu ya ❤️');
+
+    const file = fileInput.files[0];
+    const fileName = `${Date.now()}-${file.name}`;
+
+    try {
+        await supabaseClient.storage.from(BUCKET_NAME).upload(fileName, file, { upsert: true });
+        const { data: urlData } = supabaseClient.storage.from(BUCKET_NAME).getPublicUrl(fileName);
+
+        const newPhoto = { url: urlData.publicUrl, caption: caption, path: fileName };
+
+        galleryPhotos.unshift(newPhoto);
+        localStorage.setItem('coupleGallerySupabase', JSON.stringify(galleryPhotos));
+
+        if (addToSlide) {
+            slideshowPhotos.unshift(newPhoto);
+            localStorage.setItem('coupleSlideshow', JSON.stringify(slideshowPhotos));
+        }
+
+        alert('✅ Foto berhasil diupload!');
+        hideGalleryModal();
+        renderGallery();
+        initSlideshow();
+        renderGalleryModalList();
+    } catch (err) {
+        alert('Gagal upload: ' + err.message);
+    }
+}
+
+function previewImage(e) {
+    const file = e.target.files[0];
+    if (file) {
+        document.getElementById('fileName').textContent = file.name;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            document.getElementById('imagePreview').src = ev.target.result;
+            document.getElementById('imagePreview').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+// ================== GALERI & SLIDESHOW ==================
+function renderGallery() {
+    const grid = document.getElementById('galleryGrid');
+    grid.innerHTML = '';
+    galleryPhotos.forEach((photo, i) => {
+        const card = document.createElement('div');
+        card.className = 'photo-card group cursor-pointer overflow-hidden rounded-3xl shadow-xl';
+        card.innerHTML = `<img src="${photo.url}" class="w-full aspect-square object-cover group-hover:scale-110 transition">`;
+        card.onclick = () => showLightbox(photo.url, photo.caption);
+        grid.appendChild(card);
+    });
+}
+
+function initSlideshow() {
+    const wrapper = document.getElementById('slideshowWrapper');
+    wrapper.innerHTML = '';
+    slideshowPhotos.forEach(photo => {
+        const slide = document.createElement('div');
+        slide.className = 'swiper-slide relative h-screen';
+        slide.innerHTML = `
+            <img src="${photo.url}" class="w-full h-full object-cover">
+            <div class="absolute bottom-12 left-12 bg-black/30 text-white px-8 py-3 rounded-3xl backdrop-blur-md">${photo.caption}</div>
+        `;
+        wrapper.appendChild(slide);
+    });
+
+    new Swiper('.heroSwiper', {
+        loop: true,
+        autoplay: { delay: 4500, disableOnInteraction: false },
+        speed: 1200,
+        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+        effect: 'fade',
+        fadeEffect: { crossFade: true }
+    });
+}
+
+// ================== DELETE FOTO ==================
+async function deleteFromSupabase(index) {
+    if (!confirm('Hapus foto ini dari Supabase?')) return;
+    const photo = galleryPhotos[index];
+    try {
+        await supabaseClient.storage.from(BUCKET_NAME).remove([photo.path]);
+        galleryPhotos.splice(index, 1);
+        localStorage.setItem('coupleGallerySupabase', JSON.stringify(galleryPhotos));
+        renderGallery();
+        renderGalleryModalList();
+    } catch (e) { alert('Gagal hapus'); }
+}
+
+function renderGalleryModalList() {
+    const container = document.getElementById('galleryListModal');
+    container.innerHTML = '';
+    galleryPhotos.forEach((photo, i) => {
+        const div = document.createElement('div');
+        div.className = 'relative';
+        div.innerHTML = `
+            <img src="${photo.url}" class="w-full h-32 object-cover rounded-2xl">
+            <button onclick="deleteFromSupabase(${i});event.stopImmediatePropagation()" class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-xl">Hapus</button>
+            <p class="text-xs text-center mt-2">${photo.caption}</p>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function showGalleryModal() {
+    renderGalleryModalList();
+    document.getElementById('galleryModal').classList.remove('hidden');
+    document.getElementById('galleryModal').classList.add('flex');
+}
+
+function hideGalleryModal() {
+    document.getElementById('galleryModal').classList.add('hidden');
+    document.getElementById('galleryModal').classList.remove('flex');
+    document.getElementById('photoFileInput').value = '';
+    document.getElementById('photoCaptionInput').value = '';
+    document.getElementById('imagePreview').classList.add('hidden');
+}
+
+// ================== LIGHTBOX ==================
+function showLightbox(url, caption) {
+    document.getElementById('lightboxImg').src = url;
+    document.getElementById('lightboxCaption').textContent = caption;
+    document.getElementById('lightbox').classList.remove('hidden');
+    document.getElementById('lightbox').classList.add('flex');
+}
+
+function hideLightbox() {
+    const lb = document.getElementById('lightbox');
+    lb.classList.add('hidden');
+    lb.classList.remove('flex');
+}
+
+// ================== CATATAN CINTA ==================
+function renderNotes() {
+    const container = document.getElementById('notesList');
+    container.innerHTML = '';
+    if (notes.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-12 text-rose-400">Belum ada catatan. Tulis yang pertama! 💕</div>`;
+        return;
+    }
+    notes.forEach((note, i) => {
+        const card = document.createElement('div');
+        card.className = 'note-card bg-white rounded-3xl shadow p-6';
+        card.innerHTML = `
+            <div class="flex justify-between text-sm text-rose-400 mb-3">
+                <span>${note.author}</span>
+                <span>${note.date}</span>
+            </div>
+            <p class="text-rose-800 leading-relaxed">${note.message}</p>
+            <button onclick="deleteNote(${i})" class="mt-6 text-rose-300 hover:text-rose-500 text-sm flex items-center gap-1">
+                <i class="fa-solid fa-trash"></i> Hapus
+            </button>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function addNote() {
+    const author = document.getElementById('noteAuthor').value.trim() || 'Anonymous';
+    const message = document.getElementById('noteMessage').value.trim();
+    const date = document.getElementById('noteDate').value || new Date().toISOString().slice(0,10);
+    if (!message) return alert('Tulis pesan dulu ya sayang ❤️');
+    notes.unshift({ author, message, date });
+    localStorage.setItem('coupleNotes', JSON.stringify(notes));
+    renderNotes();
+    document.getElementById('noteAuthor').value = '';
+    document.getElementById('noteMessage').value = '';
+    document.getElementById('noteDate').value = '';
+}
+
+function deleteNote(index) {
+    if (confirm('Hapus catatan ini?')) {
+        notes.splice(index, 1);
+        localStorage.setItem('coupleNotes', JSON.stringify(notes));
+        renderNotes();
+    }
+}
+
+// ================== MUSIK ==================
+function loadPlaylist() {
+    const saved = localStorage.getItem('couplePlaylist');
+    if (saved) playlist = JSON.parse(saved);
+}
+
+function savePlaylist() {
+    localStorage.setItem('couplePlaylist', JSON.stringify(playlist));
+}
+
+function renderPlaylist() {
+    const container = document.getElementById('playlistList');
+    container.innerHTML = '';
+    playlist.forEach((song, i) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between bg-rose-50 hover:bg-rose-100 px-6 py-4 rounded-2xl';
+        item.innerHTML = `
+            <div class="flex items-center gap-4">
+                <i onclick="playThisSong(${i}); event.stopImmediatePropagation()" class="fa-solid fa-play-circle text-3xl text-rose-400 hover:text-rose-600 cursor-pointer"></i>
+                <div>
+                    <p class="font-medium">${song.title}</p>
+                    <p class="text-xs text-rose-400 truncate max-w-[220px]">${song.url}</p>
+                </div>
+            </div>
+            <button onclick="deleteSong(${i}); event.stopImmediatePropagation()" class="text-rose-300 hover:text-rose-500">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        `;
+        container.appendChild(item);
+    });
+}
+
+function addSong() {
+    const title = document.getElementById('songTitleInput').value.trim();
+    let url = document.getElementById('songUrlInput').value.trim();
+    if (!title || !url) return alert('Isi judul dan link MP3 ya ❤️');
+    if (!url.startsWith('http')) url = 'https://' + url;
+    playlist.push({ id: Date.now(), title, url });
+    savePlaylist();
+    renderPlaylist();
+    document.getElementById('songTitleInput').value = '';
+    document.getElementById('songUrlInput').value = '';
+}
+
+function deleteSong(index) {
+    if (confirm('Hapus lagu ini?')) {
+        playlist.splice(index, 1);
+        savePlaylist();
+        renderPlaylist();
+    }
+}
+
+function playThisSong(index) {
+    currentSongIndex = index;
+    currentAudio.src = playlist[index].url;
+    currentAudio.play();
+    isPlaying = true;
+    document.getElementById('currentSongTitle').innerHTML = `<i class="fa-solid fa-music"></i> ${playlist[index].title}`;
+    hideMusicModal();
+}
+
+function toggleMusic() {
+    if (!currentAudio.src && playlist.length > 0) {
+        currentAudio.src = playlist[0].url;
+        currentSongIndex = 0;
+    }
+    if (isPlaying) {
+        currentAudio.pause();
+        isPlaying = false;
+        document.getElementById('musicStatus').innerHTML = 'Musik Mati';
+    } else if (playlist.length > 0) {
+        currentAudio.play();
+        isPlaying = true;
+        document.getElementById('musicStatus').innerHTML = `Sedang diputar: ${playlist[currentSongIndex].title}`;
+    }
+}
+
+function showMusicModal() {
+    renderPlaylist();
+    document.getElementById('musicModal').classList.remove('hidden');
+    document.getElementById('musicModal').classList.add('flex');
+}
+
+function hideMusicModal() {
+    document.getElementById('musicModal').classList.add('hidden');
+    document.getElementById('musicModal').classList.remove('flex');
+}
+
+// ================== LOAD SEMUA DATA ==================
+function loadAllData() {
+    // Galeri
+    const savedGallery = localStorage.getItem('coupleGallerySupabase');
+    if (savedGallery) galleryPhotos = JSON.parse(savedGallery);
+
+    // Slideshow
+    const savedSlideshow = localStorage.getItem('coupleSlideshow');
+    if (savedSlideshow) slideshowPhotos = JSON.parse(savedSlideshow);
+    else slideshowPhotos = galleryPhotos.slice(0, 6); // default 6 foto pertama
+
+    // Notes
+    const savedNotes = localStorage.getItem('coupleNotes');
+    if (savedNotes) notes = JSON.parse(savedNotes);
+
+    renderGallery();
+    initSlideshow();
+    renderNotes();
+    loadPlaylist();
+}
+
+// INIT
+window.onload = loadAllData;
+</script>
+</body>
+</html>
