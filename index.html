@@ -178,10 +178,6 @@
             <i class="fa-solid fa-upload"></i> Upload ke Supabase
         </button>
 
-        <button onclick="resetSlideshow()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-4 rounded-3xl text-lg font-medium flex items-center justify-center gap-2">
-            <i class="fa-solid fa-rotate-right"></i> Reset Slideshow (Hapus semua foto di Hero)
-        </button>
-
         <p class="mt-10 text-rose-400 mb-4">Foto yang sudah tersimpan di Supabase</p>
         <div id="galleryListModal" class="grid grid-cols-3 gap-4"></div>
 
@@ -231,46 +227,69 @@ let notes = [];
 let playlist = [];
 let currentAudio = document.getElementById('bgAudio');
 let isPlaying = false;
+let swiperInstance = null; // Menyimpan instance Swiper
 
-// ================== RESET SLIDESHOW ==================
-function resetSlideshow() {
-    if (!confirm('Yakin ingin menghapus SEMUA foto dari Slideshow Hero?\n\nFoto di Galeri tetap aman.')) return;
-    slideshowPhotos = [];
-    localStorage.setItem('coupleSlideshow', JSON.stringify(slideshowPhotos));
+// ================== GALERI & SLIDESHOW SUPABASE ==================
+async function loadGallery() {
+    const { data, error } = await supabaseClient
+        .from('gallery')
+        .select('*')
+        .order('created_at', { ascending: false });
+    
+    if (error) {
+        console.error("Error load gallery:", error);
+        return;
+    }
+    
+    galleryPhotos = data || [];
+    
+    // Pisahkan foto yang masuk slideshow
+    slideshowPhotos = galleryPhotos.filter(photo => photo.is_slideshow);
+    // Kalau belum ada yang di-set slideshow, ambil 6 foto pertama otomatis
+    if (slideshowPhotos.length === 0) {
+        slideshowPhotos = galleryPhotos.slice(0, 6);
+    }
+
+    renderGallery();
     initSlideshow();
-    alert('✅ Slideshow Hero telah direset!');
 }
 
-// ================== GALERI SUPABASE ==================
 async function uploadToSupabase() {
     const fileInput = document.getElementById('photoFileInput');
     const caption = document.getElementById('photoCaptionInput').value.trim() || "Kenangan indah";
     const addToSlide = document.getElementById('addToSlideshow').checked;
+    
     if (!fileInput.files.length) return alert('Pilih foto dulu ya ❤️');
 
     const file = fileInput.files[0];
     const fileName = `${Date.now()}-${file.name}`;
 
+    const btn = document.querySelector('button[onclick="uploadToSupabase()"]');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengupload...';
+
     try {
         await supabaseClient.storage.from(BUCKET_NAME).upload(fileName, file, { upsert: true });
         const { data: urlData } = supabaseClient.storage.from(BUCKET_NAME).getPublicUrl(fileName);
-        const newPhoto = { url: urlData.publicUrl, caption: caption, path: fileName };
+        
+        const { error } = await supabaseClient.from('gallery').insert([{
+            url: urlData.publicUrl,
+            caption: caption,
+            path: fileName,
+            is_slideshow: addToSlide
+        }]);
 
-        galleryPhotos.unshift(newPhoto);
-        localStorage.setItem('coupleGallerySupabase', JSON.stringify(galleryPhotos));
-
-        if (addToSlide) {
-            slideshowPhotos.unshift(newPhoto);
-            localStorage.setItem('coupleSlideshow', JSON.stringify(slideshowPhotos));
-        }
+        if (error) throw error;
 
         alert('✅ Foto berhasil diupload!');
         hideGalleryModal();
-        renderGallery();
-        initSlideshow();
+        
+        await loadGallery(); 
         renderGalleryModalList();
     } catch (err) {
         alert('Gagal upload foto: ' + err.message);
+    } finally {
+        btn.innerHTML = originalText;
     }
 }
 
@@ -287,14 +306,13 @@ function previewImage(e) {
     }
 }
 
-async function deleteFromSupabase(index) {
-    if (!confirm('Hapus foto ini dari Supabase?')) return;
-    const photo = galleryPhotos[index];
+async function deleteFromSupabase(id, path) {
+    if (!confirm('Hapus foto ini dari Supabase selamanya?')) return;
     try {
-        await supabaseClient.storage.from(BUCKET_NAME).remove([photo.path]);
-        galleryPhotos.splice(index, 1);
-        localStorage.setItem('coupleGallerySupabase', JSON.stringify(galleryPhotos));
-        renderGallery();
+        await supabaseClient.storage.from(BUCKET_NAME).remove([path]);
+        await supabaseClient.from('gallery').delete().eq('id', id);
+        
+        await loadGallery(); 
         renderGalleryModalList();
     } catch (e) { alert('Gagal hapus'); }
 }
@@ -302,7 +320,13 @@ async function deleteFromSupabase(index) {
 function renderGallery() {
     const grid = document.getElementById('galleryGrid');
     grid.innerHTML = '';
-    galleryPhotos.forEach((photo, i) => {
+    
+    if (galleryPhotos.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12 text-rose-400">Belum ada foto kenangan. Upload sekarang!</div>';
+        return;
+    }
+
+    galleryPhotos.forEach((photo) => {
         const card = document.createElement('div');
         card.className = 'photo-card group cursor-pointer overflow-hidden rounded-3xl shadow-xl';
         card.innerHTML = `<img src="${photo.url}" class="w-full aspect-square object-cover group-hover:scale-110 transition">`;
@@ -314,13 +338,13 @@ function renderGallery() {
 function renderGalleryModalList() {
     const container = document.getElementById('galleryListModal');
     container.innerHTML = '';
-    galleryPhotos.forEach((photo, i) => {
+    galleryPhotos.forEach((photo) => {
         const div = document.createElement('div');
         div.className = 'relative';
         div.innerHTML = `
             <img src="${photo.url}" class="w-full h-32 object-cover rounded-2xl">
-            <button onclick="deleteFromSupabase(${i});event.stopImmediatePropagation()" class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-xl">Hapus</button>
-            <p class="text-xs text-center mt-2">${photo.caption}</p>
+            <button onclick="deleteFromSupabase(${photo.id}, '${photo.path}');event.stopImmediatePropagation()" class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-xl">Hapus</button>
+            <p class="text-xs text-center mt-2 truncate">${photo.caption}</p>
         `;
         container.appendChild(div);
     });
@@ -338,6 +362,8 @@ function hideGalleryModal() {
     document.getElementById('photoFileInput').value = '';
     document.getElementById('photoCaptionInput').value = '';
     document.getElementById('imagePreview').classList.add('hidden');
+    document.getElementById('fileName').textContent = '';
+    document.getElementById('addToSlideshow').checked = false;
 }
 
 function showLightbox(url, caption) {
@@ -357,6 +383,7 @@ function hideLightbox() {
 function initSlideshow() {
     const wrapper = document.getElementById('slideshowWrapper');
     wrapper.innerHTML = '';
+    
     slideshowPhotos.forEach(photo => {
         const slide = document.createElement('div');
         slide.className = 'swiper-slide relative h-screen';
@@ -366,7 +393,11 @@ function initSlideshow() {
         `;
         wrapper.appendChild(slide);
     });
-    new Swiper('.heroSwiper', {
+
+    // Hancurkan instance swiper lama jika ada supaya tidak double
+    if (swiperInstance !== null) swiperInstance.destroy();
+    
+    swiperInstance = new Swiper('.heroSwiper', {
         loop: true,
         autoplay: { delay: 4500, disableOnInteraction: false },
         speed: 1200,
@@ -376,7 +407,7 @@ function initSlideshow() {
     });
 }
 
-// ================== UPLOAD MUSIK DARI LOCAL ==================
+// ================== UPLOAD MUSIK ==================
 async function uploadMusicToSupabase() {
     const fileInput = document.getElementById('musicFileInput');
     const title = document.getElementById('musicTitleInput').value.trim() || "Lagu Tanpa Judul";
@@ -384,6 +415,10 @@ async function uploadMusicToSupabase() {
 
     const file = fileInput.files[0];
     const fileName = `music/${Date.now()}-${file.name}`;
+
+    const btn = document.querySelector('button[onclick="uploadMusicToSupabase()"]');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengupload...';
 
     try {
         await supabaseClient.storage.from(BUCKET_NAME).upload(fileName, file, { 
@@ -401,6 +436,8 @@ async function uploadMusicToSupabase() {
     } catch (err) {
         console.error(err);
         alert('Gagal upload musik: ' + err.message);
+    } finally {
+        btn.innerHTML = originalText;
     }
 }
 
@@ -438,7 +475,6 @@ function renderPlaylist() {
                 <i onclick="playThisSong(${song.id}); event.stopImmediatePropagation()" class="fa-solid fa-play-circle text-3xl text-rose-400 hover:text-rose-600 cursor-pointer"></i>
                 <div>
                     <p class="font-medium">${song.title}</p>
-                    <p class="text-xs text-rose-400 truncate">${song.url}</p>
                 </div>
             </div>
             <button onclick="deleteSong(${song.id}); event.stopImmediatePropagation()" class="text-rose-300 hover:text-rose-500">
@@ -575,18 +611,8 @@ async function deleteNote(id) {
 
 // ================== LOAD SEMUA DATA ==================
 async function loadAllData() {
-    // Galeri & Slideshow masih pakai localStorage
-    const savedGallery = localStorage.getItem('coupleGallerySupabase');
-    if (savedGallery) galleryPhotos = JSON.parse(savedGallery);
-
-    const savedSlideshow = localStorage.getItem('coupleSlideshow');
-    if (savedSlideshow) slideshowPhotos = JSON.parse(savedSlideshow);
-    else slideshowPhotos = galleryPhotos.slice(0, 6);
-
-    renderGallery();
-    initSlideshow();
-    
-    // Load Musik & Catatan dari Supabase
+    // Semua data sekarang ditarik langsung dari Supabase!
+    await loadGallery(); 
     await loadPlaylist();
     await loadNotes(); 
 }
